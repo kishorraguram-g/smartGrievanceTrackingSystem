@@ -2,58 +2,22 @@ const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
 const userSchema = new mongoose.Schema({
-  name: {
-    type: String,
-    required: true,
+  name: { type: String, required: true },
+  email: { type: String, unique: true, required: true },
+  password: { type: String }, // Optional for google users if implemented
+  role: { 
+    type: String, 
+    enum: ['admin', 'hod', 'staff', 'student'], 
+    required: true 
   },
-  email: {
-    type: String,
-    required: true,
-    unique: true,
-  },
-  password: {
-    type: String,
-    required: function() {
-      // Password is required only if they are not using google auth
-      return !this.googleId;
-    }
-  },
-  googleId: {
-    type: String,
-  },
-  isVerified: {
-    type: Boolean,
-    default: false,
-  },
-  role: {
-    type: String,
-    enum: ['student', 'advisor', 'hod', 'admin'],
-    default: 'student',
-  },
+  department_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Department' },
+  rollno: { type: String, unique: true, sparse: true },
 }, { timestamps: true });
 
-// Pre-save hook to hash password
-userSchema.pre('save', async function(next) {
-  if (!this.isModified('password')) {
-    return next();
-  }
-  
-  try {
-    if (this.password) {
-      const salt = await bcrypt.genSalt(10);
-      this.password = await bcrypt.hash(this.password, salt);
-    }
-    next();
-  } catch (error) {
-    next(error);
-  }
+// PRE-SAVE: Hash password
+userSchema.pre('save', async function() {
+  if (!this.isModified('password') || !this.password) return;
+  this.password = await bcrypt.hash(this.password, 10);
 });
 
-// Method to verify password
-userSchema.methods.matchPassword = async function(enteredPassword) {
-  if (!this.password) return false;
-  return await bcrypt.compare(enteredPassword, this.password);
-};
-
-const User = mongoose.model('User', userSchema);
-module.exports = User;
+module.exports = mongoose.model('User', userSchema);

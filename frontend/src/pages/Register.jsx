@@ -17,19 +17,31 @@ const Register = () => {
 
   const handleRegister = async (e) => {
     e.preventDefault();
-    if (!name || !email || !password || !confirmPassword) return toast.error('Please fill in all fields');
-    if (password !== confirmPassword) return toast.error('Passwords do not match');
-    if (password.length < 6) return toast.error('Password must be at least 6 characters');
+    
+    // Basic Validation
+    if (!name || !email || !password || !confirmPassword) {
+      return toast.error('Please fill in all fields');
+    }
+    if (password !== confirmPassword) {
+      return toast.error('Passwords do not match');
+    }
+    if (password.length < 6) {
+      return toast.error('Password must be at least 6 characters');
+    }
     
     setLoading(true);
     try {
+      // The register function in AuthContext should now handle 
+      // the direct registration without expecting an OTP flow
       await register(name, email, password);
-      // Wait to save the intermediate register state locally so we can use it in OTP page
-      localStorage.setItem('pendingRegistration', JSON.stringify({ name, email, password }));
-      toast.success('Registration initiated! Please check your email for OTP.');
-      navigate('/verify-otp');
+      
+      toast.success('Registration successful!');
+      
+      // Redirect directly to dashboard as the user is now registered and verified
+      navigate('/dashboard');
+      
     } catch (error) {
-      toast.error(error.toString());
+      toast.error(error.toString() || 'Registration failed');
     } finally {
       setLoading(false);
     }

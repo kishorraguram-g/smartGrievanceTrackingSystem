@@ -5,7 +5,7 @@ const sendEmail = async (options) => {
     service: 'gmail', // Let nodemailer natively handle Google's SMTP structure
     host: process.env.EMAIL_HOST || 'smtp.gmail.com',
     port: process.env.EMAIL_PORT || 465, // Use 465 instead of 587
-    secure: true, // Use SSL/TLS natively on port 465
+    secure: false, // Use SSL/TLS natively on port 465
     auth: {
       user: process.env.EMAIL_USER,
       pass: process.env.EMAIL_PASS,

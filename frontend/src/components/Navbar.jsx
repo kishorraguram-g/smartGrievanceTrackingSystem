@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { LogOut, LayoutDashboard, User, ShieldCheck } from 'lucide-react';
+import { LogOut, LayoutDashboard, Plus, ShieldCheck } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
 const Navbar = () => {

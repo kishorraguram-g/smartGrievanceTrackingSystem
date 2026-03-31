@@ -1,29 +1,13 @@
 const express = require('express');
-const {
-  createGrievance,
-  getGrievances,
-  getGrievanceById,
-  updateGrievanceStatus,
-  manualEscalate
-} = require('../controllers/grievanceController');
-const { protect, restrictTo } = require('../middleware/authMiddleware');
+const { getGrievanceDetails, addComment } = require('../controllers/grievanceController');
+const { protect } = require('../middleware/authMiddleware');
 
 const router = express.Router();
 
-// Routes applying 'protect' middleware ensures user is authenticated
-router.route('/')
-  .post(protect, restrictTo('student'), createGrievance)
-  .get(protect, getGrievances); // getGrievances logic internally filters by role
+router.use(protect); // Any authenticated user can view details and add comments
 
-router.route('/:id')
-  .get(protect, getGrievanceById);
-
-// Staff/Admin only route for updating status of a grievance
-router.route('/:id/status')
-  .put(protect, restrictTo('advisor', 'hod', 'admin'), updateGrievanceStatus);
-
-// Admin only route to manually redirect/escalate tickets
-router.route('/:id/escalate')
-  .put(protect, restrictTo('admin'), manualEscalate);
+// We could add finer checks inside controller logic to ensure they have access to this specific grievance ID
+router.get('/:id', getGrievanceDetails);
+router.post('/:id/comments', addComment);
 
 module.exports = router;

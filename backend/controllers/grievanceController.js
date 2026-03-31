@@ -1,154 +1,110 @@
 const Grievance = require('../models/Grievance');
+const Student = require('../models/Student');
+const Class = require('../models/Class');
+const Comment = require('../models/Comment');
 
-// @desc    Create new grievance
-// @route   POST /api/grievances
-// @access  Private (Student)
-exports.createGrievance = async (req, res) => {
+// STUDENT -> Submit Grievance
+exports.submitGrievance = async (req, res) => {
   try {
     const { title, description, category, documentUrl } = req.body;
+    const student = await Student.findOne({ user_id: req.user._id });
+    if (!student) return res.status(400).json({ message: 'Student profile incomplete mapping.' });
+    
+    const classObj = await Class.findById(student.class_id);
+    const assigned_staff_id = classObj ? classObj.assigned_staff_id : null;
+    
+    // Fallback: If no staff assigned, assign directly to HOD or leave null and mark Escalated
+    let status = 'Submitted';
+    if (!assigned_staff_id) {
+       status = 'Escalated to HOD';
+    }
 
     const grievance = await Grievance.create({
-      studentId: req.user._id,
       title,
       description,
       category,
       documentUrl,
-      history: [{
-        action: 'Grievance Created',
-        actor: req.user._id,
-        remarks: 'Initial Submission'
-      }]
+      student_id: student._id,
+      assigned_staff_id: assigned_staff_id || null,
+      department_id: req.user.department_id,
+      status
     });
 
     res.status(201).json(grievance);
-  } catch (error) {
-    console.error('Create grievance error:', error.message, error);
-    res.status(500).json({ message: error.message || 'Failed to create grievance' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
 
-// @desc    Get all grievances (filtered by role)
-// @route   GET /api/grievances
-// @access  Private
-exports.getGrievances = async (req, res) => {
+// STUDENT -> Get own grievances
+exports.getStudentGrievances = async (req, res) => {
   try {
-    let query = {};
-
-    // Specific logic for different roles
-    if (req.user.role === 'student') {
-      // Students see only their own
-      query.studentId = req.user._id;
-    } else if (req.user.role === 'advisor') {
-      // Level 1: Advisor sees Level 1 grievances
-      query.escalationLevel = 1;
-    } else if (req.user.role === 'hod') {
-      // Level 2: HoD sees Level 2 and up
-      query.escalationLevel = { $gte: 2 };
-    } else if (req.user.role === 'admin') {
-      // Admin sees everything
-      query = {};
-    }
-
-    const grievances = await Grievance.find(query)
-      .populate('studentId', 'name email')
-      .populate('assignedTo', 'name email')
-      .populate('history.actor', 'name role')
-      .sort({ createdAt: -1 });
-
+    const student = await Student.findOne({ user_id: req.user._id });
+    if(!student) return res.json([]);
+    const grievances = await Grievance.find({ student_id: student._id }).populate('assigned_staff_id', 'name email');
     res.json(grievances);
-  } catch (error) {
-    console.error('Get grievances error:', error.message, error);
-    res.status(500).json({ message: error.message || 'Failed to fetch grievances' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
 
-// @desc    Get single grievance by ID
-// @route   GET /api/grievances/:id
-// @access  Private
-exports.getGrievanceById = async (req, res) => {
+// STUDENT -> Escalate
+exports.escalateGrievance = async (req, res) => {
+  try {
+    const grievance = await Grievance.findByIdAndUpdate(req.params.id, {
+      status: 'Escalated to HOD'
+    }, { new: true });
+    res.json(grievance);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+// STAFF -> Get assigned grievances
+exports.getStaffGrievances = async (req, res) => {
+  try {
+    const user_id = req.user._id;
+    const grievances = await Grievance.find({ assigned_staff_id: user_id }).populate('student_id');
+    res.json(grievances);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+// STAFF -> Update status
+exports.updateStatus = async (req, res) => {
+  try {
+    const { status } = req.body;
+    const grievance = await Grievance.findByIdAndUpdate(req.params.id, { status }, { new: true });
+    res.json(grievance);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+// ALL -> Fetch details & comments
+exports.getGrievanceDetails = async (req, res) => {
   try {
     const grievance = await Grievance.findById(req.params.id)
-      .populate('studentId', 'name email')
-      .populate('history.actor', 'name role');
-
-    if (!grievance) {
-      return res.status(404).json({ message: 'Grievance not found' });
-    }
-
-    // Role check to ensure students can't view others' grievances
-    if (req.user.role === 'student' && grievance.studentId._id.toString() !== req.user._id.toString()) {
-      return res.status(403).json({ message: 'Not authorized' });
-    }
-
-    res.json(grievance);
-  } catch (error) {
-    console.error('Get grievance by ID error:', error.message, error);
-    res.status(500).json({ message: error.message || 'Failed to fetch grievance' });
+      .populate('student_id assigned_staff_id department_id');
+    const comments = await Comment.find({ grievance_id: req.params.id }).populate('user_id', 'name role');
+    res.json({ grievance, comments });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
 
-// @desc    Update grievance status (Resolve/Review)
-// @route   PUT /api/grievances/:id/status
-// @access  Private (Staff/Admin)
-exports.updateGrievanceStatus = async (req, res) => {
+// ALL -> Add Comment
+exports.addComment = async (req, res) => {
   try {
-    const { status, remarks } = req.body;
-    let grievance = await Grievance.findById(req.params.id);
-
-    if (!grievance) {
-      return res.status(404).json({ message: 'Grievance not found' });
-    }
-
-    // Update status
-    grievance.status = status;
-    grievance.history.push({
-      action: `Status Updated to ${status}`,
-      actor: req.user._id,
-      remarks: remarks || `Status changed by ${req.user.role}`
+    const { message } = req.body;
+    const comment = await Comment.create({
+      grievance_id: req.params.id,
+      user_id: req.user._id,
+      message
     });
-
-    // If resolved, clear the deadline timer
-    if (status === 'Resolved' || status === 'Closed') {
-      grievance.deadline = null;
-    }
-
-    const updatedGrievance = await grievance.save();
-    res.json(updatedGrievance);
-  } catch (error) {
-    console.error('Update grievance status error:', error.message, error);
-    res.status(500).json({ message: error.message || 'Failed to update grievance' });
-  }
-};
-
-// @desc    Manually Reassign/Escalate (Admin)
-// @route   PUT /api/grievances/:id/escalate
-// @access  Private (Admin)
-exports.manualEscalate = async (req, res) => {
-  try {
-    const { level, assignedTo, remarks } = req.body;
-    let grievance = await Grievance.findById(req.params.id);
-
-    if (!grievance) {
-      return res.status(404).json({ message: 'Grievance not found' });
-    }
-
-    grievance.escalationLevel = level;
-    grievance.assignedTo = assignedTo;
-    grievance.isEscalated = true;
-    
-    // Set a new deadline for the new level
-    grievance.deadline = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000); 
-
-    grievance.history.push({
-      action: `Manually Escalated to Level ${level}`,
-      actor: req.user._id,
-      remarks: remarks || 'Manual override by Administrator'
-    });
-
-    const updatedGrievance = await grievance.save();
-    res.json(updatedGrievance);
-  } catch (error) {
-    console.error('Manual escalate error:', error.message, error);
-    res.status(500).json({ message: error.message || 'Failed to escalate grievance' });
+    res.status(201).json(comment);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
