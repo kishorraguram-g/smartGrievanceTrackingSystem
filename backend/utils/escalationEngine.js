@@ -20,6 +20,7 @@ const startEscalationEngine = () => {
       if (expiredGrievances.length > 0) {
         for (let g of expiredGrievances) {
           g.status = 'Auto Escalated';
+          g.escalation_reason = 'Neglected - Staff inactive for 10 days';
           await g.save();
           console.log(`[ESCALATED] Grievance ${g._id} auto-escalated to HOD`);
         }

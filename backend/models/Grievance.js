@@ -21,7 +21,8 @@ const grievanceSchema = new mongoose.Schema({
   student_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Student', required: true },
   assigned_staff_id: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }, // Could be staff or hod
   department_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Department', required: true },
-  documentUrl: { type: String } // Optional attachment
+  documentUrl: { type: String }, // Optional attachment
+  escalation_reason: { type: String } // Why it was escalated (manual) or neglected (auto)
 }, { timestamps: true });
 
 module.exports = mongoose.model('Grievance', grievanceSchema);

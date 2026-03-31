@@ -20,10 +20,10 @@ export default function StudentDashboard() {
     }
   };
 
-  const escalateGrievance = async (id) => {
+  const escalateGrievance = async (id, reason) => {
     try {
-      await apiClient.put(`/student/grievance/${id}/escalate`);
-      toast.success('Grievance manually escalated');
+      await apiClient.put(`/student/grievance/${id}/escalate`, { reason });
+      toast.success('Grievance manually escalated to HOD');
       fetchData();
     } catch (err) {
       toast.error('Failed to escalate');
@@ -66,9 +66,8 @@ export default function StudentDashboard() {
                           className="btn-primary" 
                           style={{ padding: '0.4rem 0.8rem', fontSize: '0.875rem' }} 
                           onClick={() => {
-                            if(window.confirm('Are you unsatisfied and wish to escalate this to HOD?')) {
-                              escalateGrievance(g._id);
-                            }
+                            const r = prompt('State your reason for manual escalation (e.g. Staff not acting):');
+                            if(r) escalateGrievance(g._id, r);
                           }}
                         >
                           Escalate
@@ -79,9 +78,8 @@ export default function StudentDashboard() {
                             className="btn-primary" 
                             style={{ padding: '0.4rem 0.8rem', fontSize: '0.875rem', background: 'transparent', color: 'var(--color-primary-brand)', border: '1px solid var(--color-primary-brand)' }} 
                             onClick={() => {
-                               if(window.confirm('Are you unsatisfied with the resolution and wish to escalate it?')) {
-                                  escalateGrievance(g._id);
-                               }
+                               const r = prompt('You are unsatisfied with the resolution. Why? (Reason for HOD):');
+                               if(r) escalateGrievance(g._id, r);
                             }}
                           >
                             Unsatisfied? Escalate

@@ -13,7 +13,13 @@ export default function StaffDashboard() {
   const fetchData = async () => {
     try {
       const res = await apiClient.get('/staff/grievances');
-      setGrievances(res.data);
+      // For each grievance, we want to fetch details (which includes comments)
+      // This is a bit inefficient for a real app but for now we'll do it or use a separate endpoint
+      const grievancesWithComments = await Promise.all(res.data.map(async (g) => {
+        const detail = await apiClient.get(`/grievances/${g._id}`);
+        return { ...g, comments: detail.data.comments };
+      }));
+      setGrievances(grievancesWithComments);
     } catch (err) {
       toast.error('Failed to load assigned grievances');
     }
@@ -40,6 +46,7 @@ export default function StaffDashboard() {
              <th style={{ padding: '1rem' }}>Student</th>
              <th style={{ padding: '1rem' }}>Status</th>
              <th style={{ padding: '1rem' }}>Date</th>
+             <th style={{ padding: '1rem' }}>Last Ping/Msg</th>
              <th style={{ padding: '1rem' }}>Update Status</th>
            </tr>
          </thead>
@@ -52,6 +59,15 @@ export default function StaffDashboard() {
                    <span style={{ fontWeight: '500', color: 'var(--color-primary-brand)' }}>{g.status}</span>
                </td>
                <td style={{ padding: '1rem' }}>{new Date(g.createdAt).toLocaleDateString()}</td>
+               <td style={{ padding: '1rem' }}>
+                   {g.comments && g.comments.length > 0 ? (
+                       <div style={{ fontSize: '0.8rem', fontStyle: 'italic', color: 'var(--color-primary-brand)', maxWidth: '180px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={g.comments[g.comments.length-1].message}>
+                          {g.comments[g.comments.length-1].message}
+                       </div>
+                   ) : (
+                       <span style={{ color: 'var(--color-text-secondary)', fontSize: '0.8rem' }}>No pings</span>
+                   )}
+               </td>
                <td style={{ padding: '1rem' }}>
                   <select 
                     className="form-input" 

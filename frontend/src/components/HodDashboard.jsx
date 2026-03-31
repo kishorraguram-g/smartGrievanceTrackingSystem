@@ -32,7 +32,12 @@ export default function HodDashboard() {
         apiClient.get('/hod/students')
       ]);
       setClasses(classRes.data);
-      setGrievances(grievRes.data);
+      // Fetch details for each HOD grievance to show recent pings
+      const detailedGrievances = await Promise.all(grievRes.data.map(async (g) => {
+        const detail = await apiClient.get(`/grievances/${g._id}`);
+        return { ...g, comments: detail.data.comments };
+      }));
+      setGrievances(detailedGrievances);
       setStudents(studRes.data);
     } catch (err) {
       toast.error('Failed to fetch data');
@@ -95,23 +100,23 @@ export default function HodDashboard() {
     }
   };
 
-  const notifyStaff = async () => {
-    const staffEmail = prompt("Enter the Staff Email to notify:");
-    const message = prompt("Enter notification message:");
-    if (staffEmail && message) {
-        // Mock notification logic since there is no specific notification model right now
-        // It could just simulate a toast or send an email. For real application, it saves to Notification table.
-        toast.success(`Notification sent to staff ${staffEmail}!`);
+  const notifyStaffOnGrievance = async (grievance_id) => {
+    const message = prompt("Enter specific notification message/ping for the assigned Staff:");
+    if (!message) return;
+    try {
+      await apiClient.post(`/grievances/${grievance_id}/comments`, { message });
+      toast.success(`Notification successfully sent to staff on grievance timeline!`);
+    } catch (err) {
+      toast.error('Failed to send notification');
     }
   };
 
   return (
     <div className="hod-dashboard">
       <div className="flex gap-4 mb-4" style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
-        <button className={`btn-primary ${activeTab === 'grievances' ? '' : 'outline'}`} onClick={() => setActiveTab('grievances')}>Grievances</button>
+        <button className={`btn-primary ${activeTab === 'grievances' ? '' : 'outline'}`} onClick={() => setActiveTab('grievances')}>Escalated Grievances</button>
         <button className={`btn-primary ${activeTab === 'classes' ? '' : 'outline'}`} onClick={() => setActiveTab('classes')}>Manage Classes</button>
         <button className={`btn-primary ${activeTab === 'students' ? '' : 'outline'}`} onClick={() => setActiveTab('students')}>Student Allocation</button>
-        <button className={`btn-primary outline`} onClick={notifyStaff}>Ping/Notify Staff</button>
       </div>
 
       {activeTab === 'grievances' && (
@@ -122,9 +127,9 @@ export default function HodDashboard() {
              <thead>
                <tr style={{ borderBottom: '2px solid var(--color-surface-border)' }}>
                  <th style={{ padding: '1rem' }}>Title</th>
-                 <th style={{ padding: '1rem' }}>Category</th>
+                 <th style={{ padding: '1rem' }}>Reason</th>
+                 <th style={{ padding: '1rem' }}>Last Ping Sent</th>
                  <th style={{ padding: '1rem' }}>Status</th>
-                 <th style={{ padding: '1rem' }}>Assigned Staff</th>
                  <th style={{ padding: '1rem' }}>Actions</th>
                </tr>
              </thead>
@@ -132,7 +137,20 @@ export default function HodDashboard() {
                {grievances.map(g => (
                  <tr key={g._id} style={{ borderBottom: '1px solid var(--color-surface-border)' }}>
                    <td style={{ padding: '1rem' }}>{g.title}</td>
-                   <td style={{ padding: '1rem' }}>{g.category}</td>
+                   <td style={{ padding: '1rem' }}>
+                       <span style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)', fontStyle: 'italic' }}>
+                           {g.escalation_reason || 'N/A'}
+                       </span>
+                   </td>
+                   <td style={{ padding: '1rem' }}>
+                       {g.comments && g.comments.length > 0 ? (
+                           <div style={{ fontSize: '0.8rem', color: 'var(--color-primary-brand)', maxWidth: '180px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={g.comments[g.comments.length-1].message}>
+                             {g.comments[g.comments.length-1].message}
+                           </div>
+                       ) : (
+                           <span style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>No pings yet</span>
+                       )}
+                   </td>
                    <td style={{ padding: '1rem' }}>
                      <span className={`badge badge-${g.status.replace(/\s+/g, '-').toLowerCase()}`} style={{ padding: '0.2rem 0.5rem', borderRadius: '1rem', border: '1px solid currentColor' }}>
                        {g.status}
@@ -140,17 +158,23 @@ export default function HodDashboard() {
                    </td>
                    <td style={{ padding: '1rem' }}>{g.assigned_staff_id?.name || 'Unassigned'}</td>
                    <td style={{ padding: '1rem' }}>
-                     {g.status.includes('Escalated') && (
+                     <div style={{ display: 'flex', gap: '0.5rem' }}>
                        <button 
-                          className="btn-primary" 
-                          style={{ padding: '0.4rem 0.8rem', fontSize: '0.875rem' }}
-                          onClick={() => {
-                            const newStaff = prompt("Enter new Staff Email to reassign:");
-                            if(newStaff) handleReassign(g._id, newStaff);
-                          }}>
-                         Reassign
+                            className="btn-primary outline" 
+                            style={{ padding: '0.4rem 0.8rem', fontSize: '0.875rem' }}
+                            onClick={() => notifyStaffOnGrievance(g._id)}>
+                           Ping Staff
                        </button>
-                     )}
+                       <button 
+                            className="btn-primary" 
+                            style={{ padding: '0.4rem 0.8rem', fontSize: '0.875rem' }}
+                            onClick={() => {
+                              const newStaff = prompt("Enter new Staff Email to reassign:");
+                              if(newStaff) handleReassign(g._id, newStaff);
+                            }}>
+                           Reassign
+                       </button>
+                     </div>
                    </td>
                  </tr>
                ))}

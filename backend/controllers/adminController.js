@@ -33,7 +33,9 @@ exports.deleteDepartment = async (req, res) => {
 exports.createUser = async (req, res) => {
   try {
     const { name, email, password, role, department_id, rollno } = req.body;
-    const user = await User.create({ name, email, password, role, department_id, rollno });
+    // Fix: If rollno is empty string, make it undefined so sparse index works
+    const finalRollNo = rollno && rollno.trim() !== "" ? rollno : undefined;
+    const user = await User.create({ name, email, password, role, department_id, rollno: finalRollNo });
     res.status(201).json(user);
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -90,13 +92,16 @@ exports.bulkCreateUsers = async (req, res) => {
            if (dept) deptId = dept._id;
         }
 
+        const finalRollNo = row.rollno || row.roll_no ? String(row.rollno || row.roll_no).trim() : undefined;
+        if (finalRollNo === "") finalRollNo = undefined;
+
         await User.create({
           name: row.username || row.name || 'Unknown User',
           email: row.email || `${row.username || row.roll_no || row.rollno}@test.com`,
           password: row.password || 'password123', // Default
           role: row.role ? row.role.toLowerCase() : 'student',
           department_id: deptId || row.department_id || req.body.department_id || null,
-          rollno: row.rollno || row.roll_no ? String(row.rollno || row.roll_no) : null
+          rollno: finalRollNo
         });
         successCount++;
       } catch (err) {

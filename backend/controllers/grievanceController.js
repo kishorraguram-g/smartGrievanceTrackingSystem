@@ -13,11 +13,8 @@ exports.submitGrievance = async (req, res) => {
     const classObj = await Class.findById(student.class_id);
     const assigned_staff_id = classObj ? classObj.assigned_staff_id : null;
     
-    // Fallback: If no staff assigned, assign directly to HOD or leave null and mark Escalated
+    // Default status should be 'Submitted'. If no staff assigned, it will stay Submitted until cron or student escalates it.
     let status = 'Submitted';
-    if (!assigned_staff_id) {
-       status = 'Escalated to HOD';
-    }
 
     const grievance = await Grievance.create({
       title,
@@ -51,8 +48,10 @@ exports.getStudentGrievances = async (req, res) => {
 // STUDENT -> Escalate
 exports.escalateGrievance = async (req, res) => {
   try {
+    const { reason } = req.body;
     const grievance = await Grievance.findByIdAndUpdate(req.params.id, {
-      status: 'Escalated to HOD'
+      status: 'Escalated to HOD',
+      escalation_reason: reason || 'Manual escalation'
     }, { new: true });
     res.json(grievance);
   } catch (err) {
