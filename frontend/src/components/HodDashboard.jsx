@@ -14,7 +14,7 @@ export default function HodDashboard() {
   const [newClass, setNewClass] = useState('');
   
   // Mapping Staff
-  const [assignForm, setAssignForm] = useState({ class_id: '', staff_id: '' });
+  const [assignForm, setAssignForm] = useState({ class_id: '', staff_email: '' });
 
   // Mapping Students (Bulk)
   const [selectedStudents, setSelectedStudents] = useState([]);
@@ -54,12 +54,12 @@ export default function HodDashboard() {
   const handleAssignStaff = async (e) => {
     e.preventDefault();
     try {
-      await apiClient.put(`/hod/class/assign-staff`, { class_id: assignForm.class_id, staff_id: assignForm.staff_id });
+      await apiClient.put(`/hod/class/assign-staff`, { class_id: assignForm.class_id, staff_email: assignForm.staff_email });
       toast.success('Staff assigned to class');
-      setAssignForm({ class_id: '', staff_id: '' });
+      setAssignForm({ class_id: '', staff_email: '' });
       fetchData();
     } catch (err) {
-      toast.error('Failed to assign staff');
+      toast.error(err.response?.data?.error || 'Failed to assign staff');
     }
   };
 
@@ -84,10 +84,10 @@ export default function HodDashboard() {
     }
   };
 
-  const handleReassign = async (grievance_id, staff_id) => {
-    if(!staff_id) return toast.error('Enter valid Staff Mongo ID');
+  const handleReassign = async (grievance_id, staff_email) => {
+    if(!staff_email) return toast.error('Enter valid Staff Email');
     try {
-      await apiClient.put(`/hod/grievance/reassign`, { grievance_id, staff_id });
+      await apiClient.put(`/hod/grievance/reassign`, { grievance_id, staff_email });
       toast.success('Grievance reassigned');
       fetchData();
     } catch (err) {
@@ -96,12 +96,12 @@ export default function HodDashboard() {
   };
 
   const notifyStaff = async () => {
-    const staffId = prompt("Enter the Staff ID to notify:");
+    const staffEmail = prompt("Enter the Staff Email to notify:");
     const message = prompt("Enter notification message:");
-    if (staffId && message) {
+    if (staffEmail && message) {
         // Mock notification logic since there is no specific notification model right now
         // It could just simulate a toast or send an email. For real application, it saves to Notification table.
-        toast.success(`Notification sent to staff ${staffId}!`);
+        toast.success(`Notification sent to staff ${staffEmail}!`);
     }
   };
 
@@ -145,7 +145,7 @@ export default function HodDashboard() {
                           className="btn-primary" 
                           style={{ padding: '0.4rem 0.8rem', fontSize: '0.875rem' }}
                           onClick={() => {
-                            const newStaff = prompt("Enter new Staff ID to reassign:");
+                            const newStaff = prompt("Enter new Staff Email to reassign:");
                             if(newStaff) handleReassign(g._id, newStaff);
                           }}>
                          Reassign
@@ -195,8 +195,8 @@ export default function HodDashboard() {
                 </select>
               </div>
               <div className="form-group">
-                <label className="form-label">Staff User ID</label>
-                <input type="text" className="form-input" value={assignForm.staff_id} onChange={e => setAssignForm({...assignForm, staff_id: e.target.value})} required placeholder="Enter Staff _id (MongoDB)"/>
+                <label className="form-label">Staff Email</label>
+                <input type="email" className="form-input" value={assignForm.staff_email} onChange={e => setAssignForm({...assignForm, staff_email: e.target.value})} required placeholder="Enter Staff Email..."/>
               </div>
               <button type="submit" className="btn-primary">Assign Staff</button>
             </form>

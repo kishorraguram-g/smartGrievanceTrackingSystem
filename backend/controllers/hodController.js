@@ -25,8 +25,15 @@ exports.getClasses = async (req, res) => {
 
 exports.assignStaffToClass = async (req, res) => {
   try {
-    const { class_id, staff_id } = req.body;
-    const updatedClass = await Class.findByIdAndUpdate(class_id, { assigned_staff_id: staff_id }, { new: true });
+    const { class_id, staff_email } = req.body;
+    
+    // Find the staff by email
+    const staff = await User.findOne({ email: staff_email, role: 'staff' });
+    if (!staff) {
+      return res.status(404).json({ error: 'Staff member not found with this email' });
+    }
+
+    const updatedClass = await Class.findByIdAndUpdate(class_id, { assigned_staff_id: staff._id }, { new: true });
     res.json(updatedClass);
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -100,9 +107,13 @@ exports.getHodGrievances = async (req, res) => {
 
 exports.reassignGrievance = async (req, res) => {
   try {
-    const { grievance_id, staff_id } = req.body;
+    const { grievance_id, staff_email } = req.body;
+    const staff = await User.findOne({ email: staff_email, role: 'staff' });
+    if (!staff) {
+      return res.status(404).json({ error: 'Staff member not found with this email' });
+    }
     const grievance = await Grievance.findByIdAndUpdate(grievance_id, { 
-      assigned_staff_id: staff_id, 
+      assigned_staff_id: staff._id, 
       status: 'Reassigned' 
     }, { new: true });
     res.json(grievance);
