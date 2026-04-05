@@ -103,7 +103,10 @@ exports.getHodGrievances = async (req, res) => {
     const grievances = await Grievance.find({ 
       department_id,
       status: { $regex: /Escalated/i }
-    }).populate('student_id assigned_staff_id');
+    }).populate({
+      path: 'student_id',
+      populate: { path: 'user_id', select: 'name email rollno' }
+    }).populate('assigned_staff_id');
     res.json(grievances);
   } catch (err) {
     res.status(400).json({ error: err.message });

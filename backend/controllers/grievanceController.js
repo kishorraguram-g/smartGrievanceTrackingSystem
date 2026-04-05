@@ -63,7 +63,11 @@ exports.escalateGrievance = async (req, res) => {
 exports.getStaffGrievances = async (req, res) => {
   try {
     const user_id = req.user._id;
-    const grievances = await Grievance.find({ assigned_staff_id: user_id }).populate('student_id');
+    const grievances = await Grievance.find({ assigned_staff_id: user_id })
+      .populate({
+        path: 'student_id',
+        populate: { path: 'user_id', select: 'name email rollno' }
+      });
     res.json(grievances);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -85,7 +89,11 @@ exports.updateStatus = async (req, res) => {
 exports.getGrievanceDetails = async (req, res) => {
   try {
     const grievance = await Grievance.findById(req.params.id)
-      .populate('student_id assigned_staff_id department_id');
+      .populate({
+        path: 'student_id',
+        populate: { path: 'user_id', select: 'name email rollno' }
+      })
+      .populate('assigned_staff_id department_id');
     const comments = await Comment.find({ grievance_id: req.params.id }).populate('user_id', 'name role');
     res.json({ grievance, comments });
   } catch (err) {

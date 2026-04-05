@@ -54,7 +54,7 @@ export default function StaffDashboard() {
            {grievances.map(g => (
              <tr key={g._id} style={{ borderBottom: '1px solid var(--color-surface-border)' }}>
                <td style={{ padding: '1rem' }}>{g.title}</td>
-               <td style={{ padding: '1rem' }}>{g.student_id?.name || 'Unknown'}</td>
+               <td style={{ padding: '1rem' }}>{g.student_id?.user_id?.name || 'Unknown'}</td>
                <td style={{ padding: '1rem' }}>
                    <span style={{ fontWeight: '500', color: 'var(--color-primary-brand)' }}>{g.status}</span>
                </td>

@@ -127,6 +127,7 @@ export default function HodDashboard() {
              <thead>
                <tr style={{ borderBottom: '2px solid var(--color-surface-border)' }}>
                  <th style={{ padding: '1rem' }}>Title</th>
+                 <th style={{ padding: '1rem' }}>Student</th>
                  <th style={{ padding: '1rem' }}>Reason</th>
                  <th style={{ padding: '1rem' }}>Last Ping Sent</th>
                  <th style={{ padding: '1rem' }}>Status</th>
@@ -137,6 +138,10 @@ export default function HodDashboard() {
                {grievances.map(g => (
                  <tr key={g._id} style={{ borderBottom: '1px solid var(--color-surface-border)' }}>
                    <td style={{ padding: '1rem' }}>{g.title}</td>
+                   <td style={{ padding: '1rem' }}>
+                       <span style={{ fontWeight: '500' }}>{g.student_id?.user_id?.name || 'Unknown'}</span>
+                       <div style={{ fontSize: '0.75rem', color: 'var(--color-text-secondary)' }}>{g.student_id?.user_id?.rollno || ''}</div>
+                   </td>
                    <td style={{ padding: '1rem' }}>
                        <span style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)', fontStyle: 'italic' }}>
                            {g.escalation_reason || 'N/A'}
