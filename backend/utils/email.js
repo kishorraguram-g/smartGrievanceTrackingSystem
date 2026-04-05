@@ -1,31 +1,45 @@
+require('dotenv').config({
+  path: require('path').join(__dirname, '../.env')
+});
+
 const nodemailer = require('nodemailer');
 
 const sendEmail = async (options) => {
-  const transporter = nodemailer.createTransport({
-    service: 'gmail', // Let nodemailer natively handle Google's SMTP structure
-    host: process.env.EMAIL_HOST || 'smtp.gmail.com',
-    port: process.env.EMAIL_PORT || 465, // Use 465 instead of 587
-    secure: false, // Use SSL/TLS natively on port 465
-    auth: {
-      user: process.env.EMAIL_USER,
-      pass: process.env.EMAIL_PASS,
-    },
-    tls: {
-      rejectUnauthorized: false
-    }
-  });
+  try {
+    const transporter = nodemailer.createTransport({
+      host: process.env.EMAIL_HOST,
+      port: 587, // ✅ correct
+      secure: false, // ✅ for 587
+      auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS,
+      },
+    });
 
-  // Define the email options
-  const mailOptions = {
-    from: `"Smart Grievance Tracking System" <${process.env.EMAIL_FROM}>`,
-    to: options.email,
-    subject: options.subject,
-    text: options.message,
-    html: options.html,
-  };
+    const mailOptions = {
+      from: `"Smart Grievance Tracking System" <${process.env.EMAIL_FROM}>`,
+      to: options.email,
+      subject: options.subject,
+      text: options.message,
+      html: options.html,
+    };
 
-  // Actually send the email
-  await transporter.sendMail(mailOptions);
+    await transporter.sendMail(mailOptions);
+
+    console.log("✅ Email Sent");
+
+  } catch (error) {
+    console.error("❌ Email Error:", error.message);
+  }
 };
 
 module.exports = sendEmail;
+
+
+if (require.main === module) {
+  sendEmail({
+    email: 'kishorraguram.g2023cse@sece.ac.in',
+    subject: 'Test Email',
+    message: 'Working bro 🚀'
+  });
+}

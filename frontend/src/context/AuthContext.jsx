@@ -56,20 +56,11 @@ export const AuthProvider = ({ children }) => {
   const register = async (name, email, password) => {
     try {
       const response = await axios.post(`${apiUrl}/auth/register`, { name, email, password });
-      return response.data;
-    } catch (error) {
-      throw error.response?.data?.message || 'Registration failed';
-    }
-  };
-
-  const verifyOtp = async (name, email, password, otp) => {
-    try {
-      const response = await axios.post(`${apiUrl}/auth/verify-register`, { name, email, password, otp });
       setUser(response.data);
       localStorage.setItem('user', JSON.stringify(response.data));
       return response.data;
     } catch (error) {
-      throw error.response?.data?.message || 'OTP verification failed';
+      throw error.response?.data?.message || 'Registration failed';
     }
   };
 
@@ -95,7 +86,6 @@ export const AuthProvider = ({ children }) => {
       loading,
       login,
       register,
-      verifyOtp,
       googleLogin,
       logout,
       apiUrl,

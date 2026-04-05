@@ -13,6 +13,8 @@ const userSchema = new mongoose.Schema({
   },
   department_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Department' },
   rollno: { type: String, unique: true, sparse: true },
+  otp: { type: String },
+  otpExpires: { type: Date },
 }, { timestamps: true });
 
 // PRE-SAVE: Hash password

@@ -37,7 +37,7 @@ const Register = () => {
       
       toast.success('Registration successful!');
       
-      // Redirect directly to dashboard as the user is now registered and verified
+      // Redirect directly to dashboard
       navigate('/dashboard');
       
     } catch (error) {

@@ -35,7 +35,11 @@ app.use(express.json());
 
 // Enable CORS
 app.use(cors());
-
+app.use((req,res,next)=>{
+  console.log("routes hit");
+  console.log(req.body);
+  next();
+});
 // Mount routers
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
