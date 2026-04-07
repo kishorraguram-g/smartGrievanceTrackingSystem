@@ -1,0 +1,96 @@
+[2026-04-07 16:07:30] =========================================
+[2026-04-07 16:07:30] 🚀 STARTING FULL SYSTEM TEST SUITE
+[2026-04-07 16:07:30] =========================================
+[2026-04-07 16:07:30] 🏃 Running student.test.js...
+[2026-04-07 16:07:30] --- STARTING STUDENT TEST ---
+[2026-04-07 16:07:31] Attempting login for: ragu.r2023cse@sece.ac.in
+[2026-04-07 16:07:32] ✅ Login successful for: ragu.r2023cse@sece.ac.in
+[2026-04-07 16:07:32] Testing: Viewing Student Dashboard
+[2026-04-07 16:07:32] ✅ Student Dashboard Loaded
+[2026-04-07 16:07:32] Testing: Creating a new Grievance
+[2026-04-07 16:07:33] ✅ Student Grievance Created successfully
+[2026-04-07 16:07:33] Attempting logout...
+[2026-04-07 16:07:33] ✅ Logout successful
+[2026-04-07 16:07:33] --- STUDENT TEST COMPLETED SUCCESSFULLY ---
+[2026-04-07 16:07:33] ✅ Finished student.test.js successfully.
+[2026-04-07 16:07:33] -----------------------------------------
+[2026-04-07 16:07:33] 🏃 Running staff.test.js...
+[2026-04-07 16:07:34] --- STARTING STAFF TEST ---
+[2026-04-07 16:07:34] Attempting login for: staffcse@sece.ac.in
+[2026-04-07 16:07:36] ✅ Login successful for: staffcse@sece.ac.in
+[2026-04-07 16:07:36] Testing: Viewing Staff Dashboard and Assigned Grievances
+[2026-04-07 16:07:36] ✅ Staff Dashboard and Assigned Grievances Loaded
+[2026-04-07 16:07:36] Attempting logout...
+[2026-04-07 16:07:36] ✅ Logout successful
+[2026-04-07 16:07:36] --- STAFF TEST COMPLETED SUCCESSFULLY ---
+[2026-04-07 16:07:36] ✅ Finished staff.test.js successfully.
+[2026-04-07 16:07:36] -----------------------------------------
+[2026-04-07 16:07:36] 🏃 Running hod.test.js...
+[2026-04-07 16:07:36] --- STARTING HOD TEST ---
+[2026-04-07 16:07:37] Attempting login for: hodcse@test.com
+[2026-04-07 16:07:38] ✅ Login successful for: hodcse@test.com
+[2026-04-07 16:07:38] Testing: Viewing HOD Dashboard and Department Grievances
+[2026-04-07 16:07:38] ✅ HOD Dashboard and Grievances Loaded
+[2026-04-07 16:07:38] Attempting logout...
+[2026-04-07 16:07:38] ✅ Logout successful
+[2026-04-07 16:07:38] --- HOD TEST COMPLETED SUCCESSFULLY ---
+[2026-04-07 16:07:38] ✅ Finished hod.test.js successfully.
+[2026-04-07 16:07:38] -----------------------------------------
+[2026-04-07 16:07:38] 🏃 Running admin.test.js...
+[2026-04-07 16:07:38] --- STARTING ADMIN TEST ---
+[2026-04-07 16:07:39] Attempting login for: admin@test.com
+[2026-04-07 16:07:40] ✅ Login successful for: admin@test.com
+[2026-04-07 16:07:40] Testing: Viewing Admin Dashboard
+[2026-04-07 16:07:40] ✅ Admin Dashboard and User Records Loaded
+[2026-04-07 16:07:40] Attempting logout...
+[2026-04-07 16:07:40] ✅ Logout successful
+[2026-04-07 16:07:40] --- ADMIN TEST COMPLETED SUCCESSFULLY ---
+[2026-04-07 16:07:41] ✅ Finished admin.test.js successfully.
+[2026-04-07 16:07:41] -----------------------------------------
+[2026-04-07 16:07:41] =========================================
+[2026-04-07 16:07:41] 🏆 TEST SUITE SUMMARY: 4/4 PASSED
+[2026-04-07 16:07:41] =========================================
+[2026-04-07 16:09:24] --- STARTING STUDENT TEST ---
+[2026-04-07 16:09:25] Attempting login for: ragu.r2023cse@sece.ac.in
+[2026-04-07 16:09:26] ✅ Login successful for: ragu.r2023cse@sece.ac.in
+[2026-04-07 16:09:26] Testing: Viewing Student Dashboard
+[2026-04-07 16:09:26] ✅ Student Dashboard Loaded
+[2026-04-07 16:09:26] Testing: Creating a new Grievance
+[2026-04-07 16:09:27] ✅ Student Grievance Created successfully
+[2026-04-07 16:09:27] Attempting logout...
+[2026-04-07 16:09:27] ✅ Logout successful
+[2026-04-07 16:09:27] --- STUDENT TEST COMPLETED SUCCESSFULLY ---
+[2026-04-07 16:17:29] --- STARTING STUDENT TEST ---
+[2026-04-07 16:17:30] Attempting login for: ragu.r2023cse@sece.ac.in
+[2026-04-07 16:17:31] ✅ Login successful for: ragu.r2023cse@sece.ac.in
+[2026-04-07 16:17:31] Testing: Viewing Student Dashboard
+[2026-04-07 16:17:31] ✅ Student Dashboard Loaded
+[2026-04-07 16:17:31] Testing: Creating a new Grievance
+[2026-04-07 16:17:32] ✅ Student Grievance Created successfully
+[2026-04-07 16:17:32] Attempting logout...
+[2026-04-07 16:17:32] ✅ Logout successful
+[2026-04-07 16:17:32] --- STUDENT TEST COMPLETED SUCCESSFULLY ---
+[2026-04-07 16:17:38] --- STARTING ADMIN TEST ---
+[2026-04-07 16:17:39] Attempting login for: admin@test.com
+[2026-04-07 16:17:40] ✅ Login successful for: admin@test.com
+[2026-04-07 16:17:40] Testing: Viewing Admin Dashboard
+[2026-04-07 16:17:40] ✅ Admin Dashboard and User Records Loaded
+[2026-04-07 16:17:40] Attempting logout...
+[2026-04-07 16:17:40] ✅ Logout successful
+[2026-04-07 16:17:40] --- ADMIN TEST COMPLETED SUCCESSFULLY ---
+[2026-04-07 16:17:48] --- STARTING HOD TEST ---
+[2026-04-07 16:17:49] Attempting login for: hodcse@test.com
+[2026-04-07 16:17:50] ✅ Login successful for: hodcse@test.com
+[2026-04-07 16:17:50] Testing: Viewing HOD Dashboard and Department Grievances
+[2026-04-07 16:17:50] ✅ HOD Dashboard and Grievances Loaded
+[2026-04-07 16:17:50] Attempting logout...
+[2026-04-07 16:17:50] ✅ Logout successful
+[2026-04-07 16:17:50] --- HOD TEST COMPLETED SUCCESSFULLY ---
+[2026-04-07 16:18:02] --- STARTING STAFF TEST ---
+[2026-04-07 16:18:03] Attempting login for: staffcse@sece.ac.in
+[2026-04-07 16:18:04] ✅ Login successful for: staffcse@sece.ac.in
+[2026-04-07 16:18:04] Testing: Viewing Staff Dashboard and Assigned Grievances
+[2026-04-07 16:18:04] ✅ Staff Dashboard and Assigned Grievances Loaded
+[2026-04-07 16:18:04] Attempting logout...
+[2026-04-07 16:18:04] ✅ Logout successful
+[2026-04-07 16:18:04] --- STAFF TEST COMPLETED SUCCESSFULLY ---
