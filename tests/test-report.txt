@@ -94,3 +94,11 @@
 [2026-04-07 16:18:04] Attempting logout...
 [2026-04-07 16:18:04] ✅ Logout successful
 [2026-04-07 16:18:04] --- STAFF TEST COMPLETED SUCCESSFULLY ---
+[2026-04-07 16:19:14] --- STARTING HOD TEST ---
+[2026-04-07 16:19:15] Attempting login for: hodcse@test.com
+[2026-04-07 16:19:16] ✅ Login successful for: hodcse@test.com
+[2026-04-07 16:19:16] Testing: Viewing HOD Dashboard and Department Grievances
+[2026-04-07 16:19:16] ✅ HOD Dashboard and Grievances Loaded
+[2026-04-07 16:19:16] Attempting logout...
+[2026-04-07 16:19:16] ✅ Logout successful
+[2026-04-07 16:19:16] --- HOD TEST COMPLETED SUCCESSFULLY ---
